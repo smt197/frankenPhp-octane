@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: smt/laravel:latest # Nommez votre image
+    container_name: laravel_frankenphp
+    restart: unless-stopped
+    environment:
+      APP_NAME: "${APP_NAME}"
+      APP_ENV: "${APP_ENV}"
+      APP_KEY: "${APP_KEY}"
+      APP_DEBUG: "${APP_DEBUG}"
+      APP_URL: "${APP_URL}"
+      DB_CONNECTION: "${DB_CONNECTION}"
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "${DB_PORT}"
+      DB_DATABASE: "${DB_DATABASE}"
+      DB_USERNAME: "${DB_USERNAME}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      # Ajoutez d'autres variables d'environnement de votre .env si nécessaire
+    volumes:
+      # - .:/app # Commenté pour production - empêche l'écrasement des fichiers du container
+      - storage_data:/app/storage # Persister le dossier storage
+    ports:
+      - "8080:80"    # Application sur port HTTP
+      - "8443:443"  # HTTPS
+      - "2019:2019" # Caddy Admin API
+    depends_on:
+      - mysql
+    networks:
+      - app_network
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_database
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: frankenphp
+      MYSQL_USER: smt197
+      MYSQL_PASSWORD: Serigne197
+      MYSQL_ROOT_PASSWORD: Serigne197 # Changez ceci
+    volumes:
+      - db_data:/var/lib/mysql # Persister les données de la base de données
+    ports:
+      - "3307:3306" # Exposer MySQL si vous avez besoin d'y accéder depuis l'extérieur du conteneur
+    networks:
+      - app_network
+
+volumes:
+  db_data:
+  storage_data:
+
+networks:
+  app_network:
+    driver: bridge

@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: smt/laravel:latest
+    container_name: laravel_frankenphp
+    restart: unless-stopped
+    env_file:
+      - .env  # Charger automatiquement le fichier .env
+    volumes:
+      - storage_data:/app/storage
+    ports:
+      - "8080:80"
+      - "8443:443" 
+      - "2019:2019"
+    depends_on:
+      - mysql
+    networks:
+      - app_network
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_database
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: frankenphp
+      MYSQL_USER: smt197
+      MYSQL_PASSWORD: Serigne197
+      MYSQL_ROOT_PASSWORD: Serigne197
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    networks:
+      - app_network
+
+volumes:
+  db_data:
+  storage_data:
+
+networks:
+  app_network:
+    driver: bridge
